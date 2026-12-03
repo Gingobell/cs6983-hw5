@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp?readonly=true&projectId=snowy-frog-08834886&secrets=none&category=branches&category=schema&category=querying"
+    }
+  }
+}
