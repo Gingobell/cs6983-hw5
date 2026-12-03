@@ -1,0 +1,67 @@
+Neon MCP demo: session log (2026-12-03, Claude Code, server "neon" from .mcp.json)
+
+Exported from the Claude Code session transcript. Each block is one tool call: the tool name, the exact
+input Claude sent, and the result the server returned, unedited. Times are UTC.
+
+Task given to Claude: list the Neon branches, compare the preview branch for feat/time-block-proposal
+(PR #72) with the default branch, check whether drizzle/0004_open_question_minutes.sql is applied there,
+and list preview branches whose pull requests are already merged or closed. Read only.
+
+=== Before the fix: 5 calls failed with HTTP 404 (01:20 to 01:33) ===
+list_branches and get_default_branch all returned:
+  project not found
+  [HTTP 404] project not found
+Cause: OAuth had been done with a different Neon account than the one that owns the project. Fixed by
+signing in to the Vercel-managed account and re-authenticating (see docs/mcp-setup.md, Troubleshooting).
+
+=== Step 1: list branches (01:51:07) ===
+TOOL:  mcp__neon__list_branches
+INPUT: {}
+RESULT:
+{"data":[{"id":"br-shy-mud-bbuflw2t","project_id":"snowy-frog-08834886","name":"main","pg_version":18,"slug":"br-shy-mud-bbuflw2t","project_slug":"snowy-frog-08834886","current_state":"ready","state_changed_at":"2026-11-23T20:00:40Z","logical_size":33316864,"creation_source":"vercel_marketplace","primary":true,"default":true,"protected":false,"cpu_used_sec":0,"compute_time_seconds":562,"active_time_seconds":2220,"written_data_bytes":0,"data_transfer_bytes":342162,"created_at":"2026-11-23T20:00:38Z","updated_at":"2026-12-03T01:41:47Z","created_by":{"name":"","image":""},"init_source":"parent-data","restricted_actions":[{"name":"delete","reason":"vercel production branch"},{"name":"delete-rw-endpoint","reason":"vercel production branch read-write endpoint"},{"name":"move-rw-endpoint-using-api","reason":"vercel production branch read-write endpoint"}]},{"id":"br-weathered-base-bbhmzryq","project_id":"snowy-frog-08834886","parent_id":"br-shy-mud-bbuflw2t","parent_lsn":"0/1FDD728","parent_timestamp":"2026-11-30T19:41:53Z","name":"preview/feat/time-block-proposal","pg_version":18,"slug":"br-weathered-base-bbhmzryq","project_slug":"snowy-frog-08834886","current_state":"ready","state_changed_at":"2026-11-30T23:23:35Z","logical_size":33472512,"creation_source":"vercel","primary":false,"default":false,"protected":false,"cpu_used_sec":0,"compute_time_seconds":537,"active_time_seconds":2128,"written_data_bytes":0,"data_transfer_bytes":918076,"created_at":"2026-11-30T23:23:35Z","updated_at":"2026-12-03T01:31:43Z","init_source":"parent-data"},{"id":"br-floral-hat-bbss84sg","project_id":"snowy-frog-08834886","parent_id":"br-shy-mud-bbuflw2t","parent_lsn":"0/2043D48","parent_timestamp":"2026-12-02T21:27:30Z","name":"preview/feat/preferences-page","pg_version":18,"slug":"br-floral-hat-bbss84sg","project_slug":"snowy-frog-08834886","current_state":"ready","state_changed_at":"2026-12-02T21:33:47Z","logical_size":33398784,"creation_source":"vercel","primary":false,"default":false,"protected":false,"cpu_used_sec":0,"compute_time_seconds":251,"active_time_seconds":988,"written_data_bytes":0,"data_transfer_bytes":250835,"created_at":"2026-12-02T21:33:46Z","updated_at":"2026-12-03T01:21:42Z","init_source":"parent-data"},{"id":"br-polished-term-bbz15ouk","project_id":"snowy-frog-08834886","parent_id":"br-shy-mud-bbuflw2t","parent_lsn":"0/2043D48","parent_timestamp":"2026-12-02T21:27:30Z","name":"preview/chore/security-reviewer","pg_version":18,"slug":"br-polished-term-bbz15ouk","project_slug":"snowy-frog-08834886","current_state":"ready","state_changed_at":"2026-12-02T22:14:43Z","logical_size":33357824,"creation_source":"vercel","primary":false,"default":false,"protected":false,"cpu_used_sec":0,"compute_time_seconds":81,"active_time_seconds":316,"written_data_bytes":0,"data_transfer_bytes":115433,"created_at":"2026-12-02T22:14:43Z","updated_at":"2026-12-02T22:31:46Z","init_source":"parent-data"}]}
+
+=== Step 2: schema diff, PR #72 preview vs main (01:51:11) ===
+TOOL:  mcp__neon__compare_database_schema
+INPUT: {"branch_id": "br-weathered-base-bbhmzryq", "base_branch_id": "br-shy-mud-bbuflw2t", "database_name": "neondb"}
+RESULT:
+{"data":{"diff":"--- a/neondb\n+++ b/neondb\n@@ -308,7 +308,9 @@\n     status text NOT NULL,\n     topic text NOT NULL,\n     proposed_deadline timestamp with time zone,\n-    asked_in text\n+    asked_in text,\n+    proposed_minutes integer,\n+    answer_options jsonb\n );\n \n \n"}}
+The diff, unescaped:
+--- a/neondb
++++ b/neondb
+@@ -308,7 +308,9 @@
+     status text NOT NULL,
+     topic text NOT NULL,
+     proposed_deadline timestamp with time zone,
+-    asked_in text
++    asked_in text,
++    proposed_minutes integer,
++    answer_options jsonb
+ );
+
+=== Step 3a: applied migrations on the preview branch (01:51:12) ===
+TOOL:  mcp__neon__run_sql
+INPUT: {"branch_id": "br-weathered-base-bbhmzryq", "sql": "SELECT id, hash, created_at FROM drizzle.__drizzle_migrations ORDER BY id"}
+RESULT:
+{"data":{"rows":[{"id":1,"hash":"2d4b24be5a1986b2b54b30c7a02a8d84f3c02709e3983cc34a038c030e3141ff","created_at":"1795466528108"},{"id":2,"hash":"79af9ab809e64a27b310b116cd42bb690a364bc2af00cece57dd5812d8ca7b18","created_at":"1795488719442"},{"id":3,"hash":"547cc84263bbfd9abf0167a2dd67401862eb281a94188f2d360ce1be82e2a7da","created_at":"1795554176234"},{"id":4,"hash":"789b44ea2fe856534dba680b4ecb3547ad5fc2599cb2ca7b0f754187db8c4d52","created_at":"1795556253530"},{"id":5,"hash":"ed39e3dbecb5dcac682da14429bb1fcf73fd2594e2eb9057dacf9e9a2c37fc8e","created_at":"1796068429263"}],"totalRowCount":5,"truncated":false}}
+
+=== Step 3b: applied migrations on main, the default branch (01:51:12) ===
+TOOL:  mcp__neon__run_sql
+INPUT: {"sql": "SELECT id, hash, created_at FROM drizzle.__drizzle_migrations ORDER BY id"}
+RESULT:
+{"data":{"rows":[{"id":1,"hash":"2d4b24be5a1986b2b54b30c7a02a8d84f3c02709e3983cc34a038c030e3141ff","created_at":"1795466528108"},{"id":2,"hash":"79af9ab809e64a27b310b116cd42bb690a364bc2af00cece57dd5812d8ca7b18","created_at":"1795488719442"},{"id":3,"hash":"547cc84263bbfd9abf0167a2dd67401862eb281a94188f2d360ce1be82e2a7da","created_at":"1795554176234"},{"id":4,"hash":"789b44ea2fe856534dba680b4ecb3547ad5fc2599cb2ca7b0f754187db8c4d52","created_at":"1795556253530"}],"totalRowCount":4,"truncated":false}}
+
+=== Step 3c: match row 5 to the migration file in the P3 repo (01:51:13, Bash) ===
+$ shasum -a 256 drizzle/0004_open_question_minutes.sql
+ed39e3dbecb5dcac682da14429bb1fcf73fd2594e2eb9057dacf9e9a2c37fc8e  drizzle/0004_open_question_minutes.sql
+drizzle/meta/_journal.json, entry idx 4: "when": 1796068429263, "tag": "0004_open_question_minutes"
+Row 5 on the preview has the same hash and created_at = 1796068429263. main has no such row.
+
+=== Step 4: are any preview branches stale? (01:51:45, Bash) ===
+$ gh pr list --state all --limit 100 --json number,headRefName,state,mergedAt,closedAt --jq '...'
+77	chore/security-reviewer	OPEN
+76	feat/preferences-page	OPEN
+72	feat/time-block-proposal	OPEN
+
+=== Result ===
+Migration 0004 is applied on the PR #72 preview database only, not on main. All three preview branches
+belong to open PRs, so none needs cleanup. Every call was a read; the server was in read-only mode.

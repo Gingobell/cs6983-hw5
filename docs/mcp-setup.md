@@ -75,6 +75,8 @@ Conclusion: PR #72's migration has been tested on its own preview database and h
 
 Nothing in Neon was changed. All calls were reads, and the server had no write tools.
 
+The full session log, with each tool call's input and result, is in [`evidence/part2-mcp/neon-demo-session.txt`](../evidence/part2-mcp/neon-demo-session.txt).
+
 ## What this enables
 
 - Checking database state per pull request, which the app's per-PR preview branches make important, without leaving Claude Code or handling connection strings.
