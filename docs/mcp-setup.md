@@ -41,7 +41,7 @@ No API key is stored in the repo. Authentication is OAuth, and the token stays i
 claude mcp get neon
 ```
 
-It should show `Scope: Project config`, `Status: ✔ Connected` and the URL above. In a session, ask Claude to list the project's branches; it should call `list_branches` and return `main` plus the preview branches.
+It should show `Scope: Project config`, `Status: ✔ Connected` and the URL above. In the Claude desktop app, the MCP servers dialog shows `neon` with type Web, Project, and a check mark ([screenshot](../evidence/part2-mcp/neon-connected.png)). In a session, ask Claude to list the project's branches; it should call `list_branches` and return `main` plus the preview branches.
 
 ## Troubleshooting: `HTTP 404 project not found`
 

@@ -37,4 +37,4 @@ Demonstrated task: check whether a new migration is applied on [PR #72](https://
 Everything showing the skill and MCP in action is in [evidence/](evidence/):
 
 - [part1-skill/](evidence/part1-skill/): real uses of `clear-review` v1 and the v2 hook test
-- [part2-mcp/](evidence/part2-mcp/): the Neon MCP demo session log
+- [part2-mcp/](evidence/part2-mcp/): the Neon MCP demo session log, and a screenshot of `neon` connected as a project server in Claude Code ([neon-connected.png](evidence/part2-mcp/neon-connected.png))
