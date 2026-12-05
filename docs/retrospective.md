@@ -14,7 +14,7 @@ Our app uses Neon, and every preview deployment on Vercel gets its own database 
 
 After connecting the Neon MCP server, I could ask one question: is our newest migration applied on the PR #72 preview database, and are there any old preview branches to clean up? Claude checked the branches, compared the schemas, looked at the migration table, and matched it with the PR status from GitHub. That used to take several tools and a lot of copying. The cleanup check also matters for us, because Neon has a 10-branch limit and our previews broke once when we hit it.
 
-I set the server to read-only and limited it to our one project, so I wasn't worried about it changing anything. Setup did have one problem. It kept saying "project not found" because I had two Neon accounts with the same email, one created through Vercel and one through GitHub. It took a while to figure out, but now it's written down in the setup doc.
+I set the server to read-only and limited it to our one project, so I wasn't worried about it changing anything.
 
 ## What would I build next?
 
